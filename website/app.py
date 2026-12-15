@@ -34,7 +34,7 @@ COURSE = "Sustainability and ESG Data Analytics · Prof. Min-Yuh Day · NTPU · 
 
 KEYWORDS = ["Climate risk", "Reinsurance", "NGFS scenarios", "ESG data quality", "LLM extraction"]
 
-# Stress test result for Munich Re, 2026-2030, in % of equity (ClimaLens, midterm)
+# Stress test result for Munich Re, 2026-2030, in % of equity (ClimaLens, final report)
 SCENARIOS = ["Current Policies", "NDCs", "Net Zero 2050"]
 ASSET_SIDE = [0.8, 2.9, 12.3]
 NATCAT_SIDE = [1.5, 1.1, 0.7]
@@ -113,8 +113,8 @@ st.markdown(
 m1, m2, m3 = st.columns(3)
 m1.metric("Net Zero: loss by 2030", "13.0 %", help="Assets 12.3 % + liabilities 0.7 % of equity")
 m1.caption("of Munich Re's equity")
-m2.metric("AI reading test", "16 / 20")
-m2.caption("values right, 0 invented")
+m2.metric("AI reading test", "72 / 80", help="Gemini vs. hand-collected gold set, 20 companies, 4 values each")
+m2.caption("values right (90 %), 0 invented")
 m3.metric("Natural hedge until 2030?", "No")
 m3.caption("the asset side dominates")
 
@@ -131,7 +131,8 @@ fig.update_layout(
 )
 st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 st.caption("Sources: NGFS Phase V carbon prices, Munich Re annual reports, Swiss Re sigma. "
-           "First model version, assumptions are listed in the app.")
+           "Base case of the final report (December 2026); all assumptions are listed in the app. "
+           "Under strict policy the loss stays between 8.9 % and 16.7 % in every sensitivity run.")
 
 with st.expander("How it works and what I tested"):
     st.markdown(
@@ -139,10 +140,12 @@ with st.expander("How it works and what I tested"):
 - **Asset side:** carbon-price stress test on Munich Re's sector portfolio with NGFS 2030 prices
   (financed emissions after PCAF).
 - **Liability side:** extra natural-catastrophe losses on top of a ~€2.1bn yearly baseline.
-- **AI data check:** a language model (Gemini) reads Scope 1-3 emissions from 20 sustainability
-  reports. Every value must come with a quote from the report and is compared with a hand-checked
-  gold set. Result: 16 of 20 right, none made up. The errors were the right number from the wrong
-  row, so a human still has to define *which* figure counts.
+- **AI data check:** a language model (Gemini) reads Scope 1, Scope 2 (market and location) and
+  Scope 3 emissions from the 2025 reports of 20 companies (DAX 40 and EURO STOXX 50). Every value
+  must come with a quote from the report and is compared with a gold set I collected by hand.
+  Result: 72 of 80 right (90 %), none made up. Seven of the eight misses were the right number from
+  the wrong row (Allianz, ArcelorMittal), one was misread (Lufthansa Scope 3). So AI reads numbers
+  well, but a human still has to define *which* figure counts.
 - **Output:** a Streamlit app (plus a Gradio version) that downloads the ORSA brief as a Word file.
 """
     )
@@ -191,8 +194,9 @@ with right:
     st.html('<div class="kb-label">Next steps</div>')
     st.markdown(
         """
-- Final report on ClimaLens (December 2026)
-- Hannover Re as second case, larger gold set
+- Final report on ClimaLens done (December 2026)
+- Bigger AI test: more companies, more report years, a second model
+- Hannover Re as second case
 - Long term: bachelor thesis on climate risk in reinsurance
 """
     )
